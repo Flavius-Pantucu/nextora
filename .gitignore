@@ -43,3 +43,6 @@ out
 # Per-machine tool state (absolute paths, caches)
 .claude/settings.local.json
 .impeccable/hook.cache.json
+.vercel
+.env*
+!.env.example

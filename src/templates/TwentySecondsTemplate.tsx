@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { TemplateProps } from "./paper";
-import { CM, PAGE, SKILL_SCORE, dateRange, entryBullets, pt, toLines } from "./paper";
+import { CM, PAGE, SKILL_SCORE, dateRange, entryBullets, pt, thesisLine, toLines, projectLinks } from "./paper";
 
 /* =============================================================================
    Twenty Seconds CV — Carmine Spagnuolo. MIT.
@@ -229,6 +229,7 @@ export function TwentySecondsTemplate({ data, format }: TemplateProps) {
                                         {[item.school, item.location].filter(Boolean).join(", ")}
                                     </div>
                                     {item.gpa && <div style={{ ...body, fontSize: pt(9) }}>GPA: {item.gpa}</div>}
+                                    {thesisLine(item.thesis) && <div style={{ ...body, fontSize: pt(9) }}>{thesisLine(item.thesis)}</div>}
                                 </div>
                             ))}
                         </MainSection>
@@ -244,6 +245,9 @@ export function TwentySecondsTemplate({ data, format }: TemplateProps) {
                                     </div>
                                     {item.technologies && (
                                         <div style={{ ...body, fontSize: pt(9), fontStyle: "italic" }}>{item.technologies}</div>
+                                    )}
+                                    {projectLinks(item.url, item.repoUrl) && (
+                                        <div style={{ ...body, fontSize: pt(8), color: CERULEAN, wordBreak: "break-word" }}>{projectLinks(item.url, item.repoUrl)}</div>
                                     )}
                                     {toLines(item.description).length > 0 && (
                                         <ul style={{ ...body, margin: "3px 0 0", paddingLeft: 16, listStyleType: "disc" }}>

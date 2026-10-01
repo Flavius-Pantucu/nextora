@@ -90,7 +90,7 @@ export function PhotoUploader({ photoBase64, onPhotoChange }: PhotoUploaderProps
             )}
 
             <p className="mt-2 font-mono text-[10px] leading-relaxed text-ink-3">
-                Only Twenty Seconds prints a photo. Cropped square at 600px.
+                Cropped square at 600px.
             </p>
             {error && <p className="errata mt-2">{error}</p>}
 

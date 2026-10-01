@@ -8,11 +8,14 @@ interface Snapshot {
     activeProfileId: string | null;
 }
 
+export type SaveStatus = "idle" | "saving" | "saved";
+
 interface CVStore extends AppState {
     hydrated: boolean;
     /** Bounded undo stack. Nothing an edit destroys is unrecoverable. */
     past: Snapshot[];
     lastError: string | null;
+    saveStatus: SaveStatus;
 
     createProfile: (name: string) => void;
     deleteProfile: (id: string) => void;
@@ -40,18 +43,24 @@ const UNDO_LIMIT = 60;
 
 const generateId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 
-const makeProfile = (name: string, data: CVData): CVProfile => ({
-    id: generateId(),
+const makeProfile = (name: string, data: CVData, id?: string): CVProfile => ({
+    id: id ?? generateId(),
     name,
     data,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
 });
 
-const seedProfile = makeProfile("Sample CV", getSampleCVData());
+/** A stable id so the seed is the same CV on every cold start, not a new one
+ *  each time — which was causing profile duplication after the first persist. */
+const SEED_ID = "seed-sample-cv";
+const seedProfile = makeProfile("Sample CV", getSampleCVData(), SEED_ID);
 
 /** One place decides what gets written; the adapter decides where. */
+let saveStatusTimer: ReturnType<typeof setTimeout> | null = null;
+
 function persist(state: CVStore) {
+    useCVStore.setState({ saveStatus: "saving" });
     const snapshot: PersistedState = {
         version: SCHEMA_VERSION,
         profiles: state.profiles,
@@ -60,9 +69,17 @@ function persist(state: CVStore) {
         pageFormat: state.pageFormat,
         darkMode: state.darkMode,
     };
-    void storage.save(snapshot).catch((error: Error) => {
-        useCVStore.setState({ lastError: error.message });
-    });
+    void storage.save(snapshot)
+        .then(() => {
+            useCVStore.setState({ saveStatus: "saved" });
+            if (saveStatusTimer) clearTimeout(saveStatusTimer);
+            saveStatusTimer = setTimeout(() => {
+                useCVStore.setState({ saveStatus: "idle" });
+            }, 2000);
+        })
+        .catch((error: Error) => {
+            useCVStore.setState({ lastError: error.message, saveStatus: "idle" });
+        });
 }
 
 export const useCVStore = create<CVStore>()((set, get) => {
@@ -89,6 +106,7 @@ export const useCVStore = create<CVStore>()((set, get) => {
         hydrated: false,
         past: [],
         lastError: null,
+        saveStatus: "idle" as SaveStatus,
 
         hydrate: async () => {
             const saved = await storage.load();

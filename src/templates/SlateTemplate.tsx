@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { TemplateProps } from "./paper";
-import { CM, PAGE, SKILL_SCORE, dateRange, entryBullets, joinNonEmpty, toLines } from "./paper";
+import { CM, PAGE, SKILL_SCORE, dateRange, entryBullets, joinNonEmpty, thesisLine, toLines, projectLinks } from "./paper";
 
 /* =============================================================================
    Slate — the agency two-column layout.
@@ -465,7 +465,7 @@ export function SlateTemplate({ data, format }: TemplateProps) {
                                     key={item.id}
                                     title={item.school}
                                     subtitle={[item.location, dateRange(item.dates)]}
-                                    lines={item.gpa ? [`GPA: ${item.gpa}`] : []}
+                                    lines={[...(item.gpa ? [`GPA: ${item.gpa}`] : []), ...(thesisLine(item.thesis) ? [thesisLine(item.thesis)] : [])]}
                                 >
                                     <EntryTitle>{joinNonEmpty([item.degree, item.field], " in ") || item.school}</EntryTitle>
                                 </Entry>
@@ -481,7 +481,7 @@ export function SlateTemplate({ data, format }: TemplateProps) {
                                     title={item.name}
                                     subtitle={[dateRange(item.dates)]}
                                     lines={toLines(item.description)}
-                                    footnote={item.url}
+                                    footnote={projectLinks(item.url, item.repoUrl)}
                                 >
                                     {item.technologies && <EntryTitle>{item.technologies}</EntryTitle>}
                                 </Entry>

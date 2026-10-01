@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { TemplateProps } from "./paper";
-import { CM, PAGE, dateRange, entryBullets, joinNonEmpty, toLines } from "./paper";
+import { CM, PAGE, dateRange, entryBullets, joinNonEmpty, thesisLine, toLines, projectLinks } from "./paper";
 
 /* =============================================================================
    Marquee — the navy aside.
@@ -198,6 +198,7 @@ export function MarqueeTemplate({ data, format }: TemplateProps) {
                                     <div style={asideLabel}>{joinNonEmpty([item.degree, item.field], " in ") || item.school}</div>
                                     <div style={asideBody}>{joinNonEmpty([item.school, item.location], ", ")}</div>
                                     {item.gpa && <div style={{ ...asideBody, fontSize: 9 }}>GPA: {item.gpa}</div>}
+                                    {thesisLine(item.thesis) && <div style={{ ...asideBody, fontSize: 9 }}>{thesisLine(item.thesis)}</div>}
                                 </div>
                             ))}
                         </AsideSection>
@@ -287,7 +288,7 @@ export function MarqueeTemplate({ data, format }: TemplateProps) {
                                 <Record
                                     key={item.id}
                                     dates={dateRange(item.dates)}
-                                    place={joinNonEmpty([item.technologies, item.url], " | ")}
+                                    place={joinNonEmpty([item.technologies, projectLinks(item.url, item.repoUrl)], " | ")}
                                     title={item.name}
                                     lines={toLines(item.description)}
                                 />

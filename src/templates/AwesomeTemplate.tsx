@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { TemplateProps } from "./paper";
-import { CM, PAGE, dateRange, entryBullets, groupSkills, href, pt, toLines } from "./paper";
+import { CM, PAGE, dateRange, entryBullets, groupSkills, href, pt, thesisLine, toLines, projectLinks } from "./paper";
+import { AutoFit } from "./AutoFit";
 
 /* =============================================================================
    Awesome-CV — Byungjin Park (posquit0). LPPL 1.3c.
@@ -160,15 +161,12 @@ export function AwesomeTemplate({ data, format }: TemplateProps) {
                 )}
 
                 {social.length > 0 && (
-                    <div style={{ fontSize: pt(6.8), fontWeight: 300, color: TEXT, marginTop: 4 }}>
+                    <AutoFit style={{ fontSize: pt(6.8), fontWeight: 300, color: TEXT, marginTop: 4, textAlign: "center" }}>
                         {social.map((item, index) => (
                             <span key={item}>
                                 {index > 0 && (
                                     <>
                                         <span style={{ margin: "0 6px" }}>|</span>
-                                        {/* The row's only break opportunity — see the note in
-                                            Jake's header. Entries themselves never split. */}
-                                        <wbr />
                                     </>
                                 )}
                                 <a href={href(item)} style={{ color: TEXT, textDecoration: "none", whiteSpace: "nowrap" }}>
@@ -176,7 +174,7 @@ export function AwesomeTemplate({ data, format }: TemplateProps) {
                                 </a>
                             </span>
                         ))}
-                    </div>
+                    </AutoFit>
                 )}
             </header>
 
@@ -211,7 +209,10 @@ export function AwesomeTemplate({ data, format }: TemplateProps) {
                                 location={item.location}
                                 position={[item.degree, item.field].filter(Boolean).join(" in ")}
                                 date={dateRange(item.dates)}
-                                bullets={item.gpa ? [`GPA: ${item.gpa}`] : []}
+                                bullets={[
+                                    ...(item.gpa ? [`GPA: ${item.gpa}`] : []),
+                                    ...(thesisLine(item.thesis) ? [thesisLine(item.thesis)] : []),
+                                ]}
                             />
                         ))}
                     </Section>
@@ -223,7 +224,7 @@ export function AwesomeTemplate({ data, format }: TemplateProps) {
                             <Entry
                                 key={item.id}
                                 title={item.name}
-                                location={item.url ?? ""}
+                                location={projectLinks(item.url, item.repoUrl)}
                                 position={item.technologies}
                                 date={dateRange(item.dates)}
                                 bullets={toLines(item.description)}

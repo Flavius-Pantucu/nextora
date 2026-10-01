@@ -77,3 +77,12 @@ export const href = (value: string): string => {
     if (/^\+?[\d\s()-]{6,}$/.test(v)) return `tel:${v.replace(/[^\d+]/g, "")}`;
     return `https://${v}`;
 };
+
+/** Thesis line for education, empty string when not set. */
+export const thesisLine = (thesis?: string): string =>
+    thesis?.trim() ? `Thesis: ${thesis.trim()}` : "";
+
+/** Formats project URLs into a single display string. */
+export const projectLinks = (url?: string, repoUrl?: string): string =>
+    joinNonEmpty([url?.trim(), repoUrl?.trim()], " · ");
+

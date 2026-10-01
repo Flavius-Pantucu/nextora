@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { TemplateProps } from "./paper";
-import { CM, PAGE, dateRange, entryBullets, joinNonEmpty, toLines } from "./paper";
+import { CM, PAGE, dateRange, entryBullets, joinNonEmpty, thesisLine, toLines, projectLinks } from "./paper";
 
 /* =============================================================================
    Greyboard — the whole sheet printed on board.
@@ -200,6 +200,7 @@ export function GreyboardTemplate({ data, format }: TemplateProps) {
                                     <div style={body}>
                                         {joinNonEmpty([item.school, item.location, dateRange(item.dates), item.gpa && `GPA ${item.gpa}`], ", ")}
                                     </div>
+                                    {thesisLine(item.thesis) && <div style={body}>{thesisLine(item.thesis)}</div>}
                                 </div>
                             ))}
                         </WideSection>
@@ -268,6 +269,7 @@ export function GreyboardTemplate({ data, format }: TemplateProps) {
                                     <div style={{ ...body, fontWeight: 700, color: INK }}>{item.name}</div>
                                     {toLines(item.description)[0] && <div style={body}>{toLines(item.description)[0]}</div>}
                                     {item.technologies && <div style={{ ...body, color: MUTE }}>{item.technologies}</div>}
+                                    {projectLinks(item.url, item.repoUrl) && <div style={{ ...body, color: MUTE, wordBreak: "break-word" }}>{projectLinks(item.url, item.repoUrl)}</div>}
                                 </div>
                             ))}
                         </NarrowSection>

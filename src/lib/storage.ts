@@ -53,6 +53,10 @@ function migrate(raw: unknown): PersistedState | null {
         }
         for (const item of data.projects ?? []) {
             (item as unknown as Record<string, unknown>).dates ??= { from: "", to: "" };
+            (item as unknown as Record<string, unknown>).repoUrl ??= "";
+        }
+        for (const item of data.education ?? []) {
+            (item as unknown as Record<string, unknown>).thesis ??= "";
         }
     }
 

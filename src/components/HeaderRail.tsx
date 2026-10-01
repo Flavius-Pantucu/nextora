@@ -53,7 +53,7 @@ export function HeaderRail({
     onExportJSON,
     onImportJSON,
 }: HeaderRailProps) {
-    const { profiles, activeTemplate, pageFormat, darkMode, setActiveTemplate, setPageFormat, toggleDarkMode, undo, past } =
+    const { profiles, activeTemplate, pageFormat, darkMode, setActiveTemplate, setPageFormat, toggleDarkMode, undo, past, saveStatus } =
         useCVStore();
     const importRef = useRef<HTMLInputElement>(null);
 
@@ -150,6 +150,9 @@ export function HeaderRail({
                     here the readout would only cost the rail another line. */}
                 <span className="hidden lg:contents">
                     <Readout label="Pages" value={String(pageCount)} />
+                    {saveStatus !== "idle" && (
+                        <Readout label="Status" value={saveStatus === "saving" ? "Saving…" : "✓ Saved"} />
+                    )}
                 </span>
             </div>
 

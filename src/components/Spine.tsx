@@ -1,3 +1,6 @@
+import { useCVStore, type SaveStatus } from "../stores/useCVStore";
+import { Check, Loader2 } from "lucide-react";
+
 interface SpineProps {
     profileName: string;
     updatedAt: string;
@@ -12,6 +15,7 @@ interface SpineProps {
  * name goes on carrying in the header's PROFILE readout.
  */
 export function Spine({ profileName, updatedAt }: SpineProps) {
+    const saveStatus = useCVStore((state) => state.saveStatus);
     const stamp = new Date(updatedAt);
     const revision = Number.isNaN(stamp.getTime())
         ? ""
@@ -27,7 +31,32 @@ export function Spine({ profileName, updatedAt }: SpineProps) {
                 {profileName}
                 {revision && <span className="text-ink-3"> · REV {revision}</span>}
             </div>
+            <SaveIndicator status={saveStatus} />
             <Hole />
+        </div>
+    );
+}
+
+function SaveIndicator({ status }: { status: SaveStatus }) {
+    if (status === "idle") return null;
+    return (
+        <div
+            className="flex flex-col items-center gap-1 transition-opacity duration-300"
+            style={{ opacity: status === "saved" ? 0.7 : 1 }}
+            role="status"
+            aria-live="polite"
+        >
+            {status === "saving" ? (
+                <Loader2 size={12} strokeWidth={2} className="animate-spin text-ink-3" />
+            ) : (
+                <Check size={12} strokeWidth={2.5} className="text-green-600 dark:text-green-400" />
+            )}
+            <span
+                className="rubric select-none whitespace-nowrap"
+                style={{ writingMode: "vertical-rl", textOrientation: "mixed", transform: "rotate(180deg)", fontSize: "8px" }}
+            >
+                {status === "saving" ? "SAVING" : "SAVED"}
+            </span>
         </div>
     );
 }

@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { TemplateProps } from "./paper";
-import { CM, PAGE, dateRange, entryBullets, joinNonEmpty, toLines } from "./paper";
+import { CM, PAGE, dateRange, entryBullets, joinNonEmpty, thesisLine, toLines, projectLinks } from "./paper";
 
 /* =============================================================================
    Ribbon — blush and navy, with the margin column set right.
@@ -435,6 +435,7 @@ export function RibbonTemplate({ data, format }: TemplateProps) {
                                         </div>
                                         <div style={body}>{joinNonEmpty([item.school, item.location], " | ")}</div>
                                         <div style={body}>{joinNonEmpty([dateRange(item.dates), item.gpa && `GPA ${item.gpa}`], " · ")}</div>
+                                        {thesisLine(item.thesis) && <div style={{ ...body, fontSize: 9 }}>{thesisLine(item.thesis)}</div>}
                                     </div>
                                 ))}
                             </AsideSection>
@@ -503,7 +504,7 @@ export function RibbonTemplate({ data, format }: TemplateProps) {
                                     <Record
                                         key={item.id}
                                         title={item.name}
-                                        place={joinNonEmpty([item.technologies, item.url], " · ")}
+                                        place={joinNonEmpty([item.technologies, projectLinks(item.url, item.repoUrl)], " · ")}
                                         dates={dateRange(item.dates)}
                                         lines={toLines(item.description)}
                                     />

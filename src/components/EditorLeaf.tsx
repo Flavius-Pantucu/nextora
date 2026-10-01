@@ -68,7 +68,7 @@ export function EditorLeaf({ section, data, profileId }: EditorLeafProps) {
                     <>
                         <Rubric>Identity</Rubric>
                         <Field label="Full name" value={data.personal.name} onChange={(e) => personal("name", e.target.value)} placeholder="Alex Marchetti" />
-                        <Field label="Professional title" value={data.personal.title} onChange={(e) => personal("title", e.target.value)} placeholder="Senior Software Engineer" hint="Printed by Awesome-CV and Twenty Seconds." />
+                        <Field label="Professional title" value={data.personal.title} onChange={(e) => personal("title", e.target.value)} placeholder="Senior Software Engineer" />
                         <Rubric>Contact</Rubric>
                         <Field label="Email" type="email" value={data.personal.email} onChange={(e) => personal("email", e.target.value)} placeholder="you@example.com" />
                         <div className="grid grid-cols-2 gap-3">
@@ -113,7 +113,7 @@ export function EditorLeaf({ section, data, profileId }: EditorLeafProps) {
                     <Division
                         label="Qualification"
                         count={data.education.length}
-                        onAdd={() => education.add({ school: "", degree: "", field: "", location: "", dates: { from: "", to: "" }, gpa: "" })}
+                        onAdd={() => education.add({ school: "", degree: "", field: "", location: "", dates: { from: "", to: "" }, gpa: "", thesis: "" })}
                         empty="No qualifications yet."
                     >
                         {data.education.map((item, index) => (
@@ -128,6 +128,7 @@ export function EditorLeaf({ section, data, profileId }: EditorLeafProps) {
                                     <Field label="Grade" value={item.gpa ?? ""} onChange={(e) => education.update(item.id, { gpa: e.target.value })} placeholder="9.4 / 10" />
                                 </div>
                                 <DatePair value={item.dates} onChange={(dates) => education.update(item.id, { dates })} />
+                                <Field label="Thesis" value={item.thesis ?? ""} onChange={(e) => education.update(item.id, { thesis: e.target.value })} placeholder="Latency-Optimised Event Sourcing for Financial Ledgers" />
                             </Card>
                         ))}
                     </Division>
@@ -137,9 +138,8 @@ export function EditorLeaf({ section, data, profileId }: EditorLeafProps) {
                     <Division
                         label="Skill"
                         count={data.skills.length}
-                        onAdd={() => skills.add({ name: "", category: "Languages", level: "advanced" })}
+                        onAdd={() => skills.add({ name: "", category: "", level: "advanced" })}
                         empty="No skills yet."
-                        hint="Skills group by category on Jake's Resume, Awesome-CV and Deedy. Level drives the bars on Twenty Seconds."
                     >
                         <div className="space-y-3">
                             {data.skills.map((item) => (
@@ -168,7 +168,7 @@ export function EditorLeaf({ section, data, profileId }: EditorLeafProps) {
                                 </div>
                             ))}
                             <datalist id="skill-categories">
-                                {["Languages", "Frameworks", "Developer Tools", "Infrastructure", "Libraries"].map((option) => (
+                                {["Languages", "Frameworks", "Libraries", "Databases", "DevOps", "Cloud", "Testing", "Developer Tools", "Infrastructure", "Design", "Data Science", "Project Management", "Methodologies", "Soft Skills"].map((option) => (
                                     <option key={option} value={option} />
                                 ))}
                             </datalist>
@@ -180,7 +180,7 @@ export function EditorLeaf({ section, data, profileId }: EditorLeafProps) {
                     <Division
                         label="Project"
                         count={data.projects.length}
-                        onAdd={() => projects.add({ name: "", description: "", technologies: "", dates: { from: "", to: "" }, url: "" })}
+                        onAdd={() => projects.add({ name: "", description: "", technologies: "", dates: { from: "", to: "" }, url: "", repoUrl: "" })}
                         empty="No projects yet."
                     >
                         {data.projects.map((item, index) => (
@@ -188,7 +188,8 @@ export function EditorLeaf({ section, data, profileId }: EditorLeafProps) {
                                 <Field label="Name" value={item.name} onChange={(e) => projects.update(item.id, { name: e.target.value })} />
                                 <Field label="Technologies" value={item.technologies} onChange={(e) => projects.update(item.id, { technologies: e.target.value })} placeholder="Go, BadgerDB, Cobra" />
                                 <DatePair value={item.dates} onChange={(dates) => projects.update(item.id, { dates })} />
-                                <Field label="Link" value={item.url ?? ""} onChange={(e) => projects.update(item.id, { url: e.target.value })} placeholder="github.com/you/project" />
+                                <Field label="Link" value={item.url ?? ""} onChange={(e) => projects.update(item.id, { url: e.target.value })} placeholder="you.dev/project" />
+                                <Field label="Repository" value={item.repoUrl ?? ""} onChange={(e) => projects.update(item.id, { repoUrl: e.target.value })} placeholder="github.com/you/project" />
                                 <Area label="Description" rows={4} value={item.description} onChange={(e) => projects.update(item.id, { description: e.target.value })} hint={BULLET_HINT} />
                             </Card>
                         ))}

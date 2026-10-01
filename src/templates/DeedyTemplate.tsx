@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { TemplateProps } from "./paper";
-import { CM, PAGE, dateRange, entryBullets, groupSkills, pt, toLines } from "./paper";
+import { CM, PAGE, dateRange, entryBullets, groupSkills, pt, thesisLine, toLines, projectLinks } from "./paper";
+import { AutoFit } from "./AutoFit";
 
 /* =============================================================================
    Deedy Resume — Debarghya Das. Apache 2.0.
@@ -117,7 +118,7 @@ export function DeedyTemplate({ data, format }: TemplateProps) {
                     <span style={{ fontWeight: 100 }}>{firstName} </span>
                     <span style={{ fontWeight: 300 }}>{lastName}</span>
                 </div>
-                <div
+                <AutoFit
                     style={{
                         fontFamily: raleway,
                         fontWeight: 500,
@@ -125,10 +126,11 @@ export function DeedyTemplate({ data, format }: TemplateProps) {
                         lineHeight: 1.27,
                         color: HEADINGS,
                         marginTop: 5,
+                        textAlign: "center",
                     }}
                 >
                     {[...links, ...contact].join("  |  ")}
-                </div>
+                </AutoFit>
                 <div style={{ borderTop: `0.4pt solid ${HEADINGS}`, marginTop: 6 }} />
             </header>
 
@@ -144,6 +146,7 @@ export function DeedyTemplate({ data, format }: TemplateProps) {
                                     <div style={location}>{dateRange(item.dates)}</div>
                                     {item.location && <div style={location}>{item.location}</div>}
                                     {item.gpa && <div style={{ ...body, color: DATE }}>GPA: {item.gpa}</div>}
+                                    {thesisLine(item.thesis) && <div style={{ ...body, color: DATE }}>{thesisLine(item.thesis)}</div>}
                                 </div>
                             ))}
                         </Section>
@@ -226,6 +229,7 @@ export function DeedyTemplate({ data, format }: TemplateProps) {
                                         <span style={{ ...location, color: DATE, whiteSpace: "nowrap" }}>{dateRange(item.dates)}</span>
                                     </div>
                                     {item.technologies && <div style={descript}>{item.technologies}</div>}
+                                    {projectLinks(item.url, item.repoUrl) && <div style={{ ...body, color: DATE }}>{projectLinks(item.url, item.repoUrl)}</div>}
                                     <Tight items={toLines(item.description)} />
                                 </div>
                             ))}

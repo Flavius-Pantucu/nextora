@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { TemplateProps } from "./paper";
-import { PAGE, SKILL_SCORE, dateRange, entryBullets, joinNonEmpty, toLines } from "./paper";
+import { PAGE, SKILL_SCORE, dateRange, entryBullets, joinNonEmpty, thesisLine, toLines, projectLinks } from "./paper";
 
 /* =============================================================================
    Cameo — the charcoal column with a domed cradle.
@@ -423,6 +423,7 @@ export function CameoTemplate({ data, format }: TemplateProps) {
                     lines={[
                         joinNonEmpty([item.degree, item.field], " in "),
                         joinNonEmpty([dateRange(item.dates), item.location, item.gpa && `GPA ${item.gpa}`], " · "),
+                        ...(thesisLine(item.thesis) ? [thesisLine(item.thesis)] : []),
                     ]}
                 />
             )),
@@ -603,7 +604,7 @@ export function CameoTemplate({ data, format }: TemplateProps) {
                                 <Record
                                     key={item.id}
                                     title={item.name}
-                                    place={joinNonEmpty([item.technologies, item.url], " / ")}
+                                    place={joinNonEmpty([item.technologies, projectLinks(item.url, item.repoUrl)], " / ")}
                                     dates={dateRange(item.dates)}
                                     lines={toLines(item.description)}
                                 />

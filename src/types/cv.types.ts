@@ -52,6 +52,7 @@ export interface EducationItem {
     location: string;
     dates: DateRange;
     gpa?: string;
+    thesis?: string;
 }
 
 export interface ExperienceItem {
@@ -80,6 +81,7 @@ export interface ProjectItem {
     technologies: string;
     dates: DateRange;
     url?: string;
+    repoUrl?: string;
 }
 
 export interface CertificationItem {

@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { TemplateProps } from "./paper";
-import { PAGE, dateRange, entryBullets, groupSkills, href, pt, toLines } from "./paper";
+import { PAGE, dateRange, entryBullets, groupSkills, href, pt, thesisLine, toLines } from "./paper";
+import { AutoFit } from "./AutoFit";
 
 /* =============================================================================
    Jake's Resume — Jake Gutierrez, after sb2nov. MIT.
@@ -103,18 +104,12 @@ export function JakeTemplate({ data, format }: TemplateProps) {
                     {personal.name || "Your Name"}
                 </h1>
                 {contact.length > 0 && (
-                    <div style={{ ...small, marginTop: pt(1) }}>
+                    <AutoFit style={{ ...small, marginTop: pt(1), textAlign: "center" }}>
                         {contact.map((item, index) => (
                             <span key={item}>
                                 {index > 0 && (
                                     <>
                                         <span style={{ margin: "0 4px" }}>|</span>
-                                        {/* The only place the line may fold. Without it the row
-                                            is one unbreakable run — nothing between the entries
-                                            is a break opportunity — so a full set of contact
-                                            details ran off the page instead of wrapping. The
-                                            break falls after a separator, never inside an entry. */}
-                                        <wbr />
                                     </>
                                 )}
                                 <a href={href(item)} style={{ color: "#000", textDecoration: "underline", whiteSpace: "nowrap" }}>
@@ -122,7 +117,7 @@ export function JakeTemplate({ data, format }: TemplateProps) {
                                 </a>
                             </span>
                         ))}
-                    </div>
+                    </AutoFit>
                 )}
             </header>
 
@@ -146,6 +141,7 @@ export function JakeTemplate({ data, format }: TemplateProps) {
                                     subRight={dateRange(item.dates)}
                                 />
                                 {item.gpa && <div style={small}>GPA: {item.gpa}</div>}
+                                {thesisLine(item.thesis) && <div style={small}>{thesisLine(item.thesis)}</div>}
                             </li>
                         ))}
                     </ul>
@@ -187,6 +183,13 @@ export function JakeTemplate({ data, format }: TemplateProps) {
                                     </span>
                                     <span style={{ whiteSpace: "nowrap" }}>{dateRange(item.dates)}</span>
                                 </div>
+                                {(item.url || item.repoUrl) && (
+                                    <div style={{ ...small, color: "#444" }}>
+                                        {item.url && <a href={href(item.url)} style={{ color: "#444", textDecoration: "underline" }}>{item.url}</a>}
+                                        {item.url && item.repoUrl && <span style={{ margin: "0 4px" }}>·</span>}
+                                        {item.repoUrl && <a href={href(item.repoUrl)} style={{ color: "#444", textDecoration: "underline" }}>{item.repoUrl}</a>}
+                                    </div>
+                                )}
                                 <Bullets items={toLines(item.description)} />
                             </li>
                         ))}

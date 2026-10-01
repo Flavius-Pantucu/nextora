@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { TemplateProps } from "./paper";
-import { PAGE, dateRange, entryBullets, groupSkills, pt, toLines } from "./paper";
+import { PAGE, dateRange, entryBullets, groupSkills, pt, thesisLine, toLines, projectLinks } from "./paper";
+import { AutoFit } from "./AutoFit";
 
 /* =============================================================================
    The classic single-column resume — the Times-set format that university
@@ -113,7 +114,7 @@ export function ClassicTemplate({ data, format }: TemplateProps) {
                     {personal.name || "Your Name"}
                 </h1>
                 {personal.title && <div style={{ ...body, marginTop: 2 }}>{personal.title}</div>}
-                {contact.length > 0 && <div style={{ ...body, marginTop: 3 }}>{contact.join("  •  ")}</div>}
+                {contact.length > 0 && <AutoFit style={{ ...body, marginTop: 3, textAlign: "center" }}>{contact.join("  •  ")}</AutoFit>}
             </header>
 
             {personal.summary && (
@@ -146,7 +147,10 @@ export function ClassicTemplate({ data, format }: TemplateProps) {
                             right={item.location}
                             subLeft={[item.degree, item.field].filter(Boolean).join(" in ")}
                             subRight={dateRange(item.dates)}
-                            bullets={item.gpa ? [`GPA: ${item.gpa}`] : []}
+                            bullets={[
+                                ...(item.gpa ? [`GPA: ${item.gpa}`] : []),
+                                ...(thesisLine(item.thesis) ? [thesisLine(item.thesis)] : []),
+                            ]}
                         />
                     ))}
                 </Section>
@@ -158,7 +162,7 @@ export function ClassicTemplate({ data, format }: TemplateProps) {
                         <Entry
                             key={item.id}
                             left={item.name}
-                            right={item.url ?? ""}
+                            right={projectLinks(item.url, item.repoUrl)}
                             subLeft={item.technologies}
                             subRight={dateRange(item.dates)}
                             bullets={toLines(item.description)}

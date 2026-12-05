@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
@@ -7,6 +8,11 @@ import { userSettings } from "@/db/schema";
 import { Workbench } from "@/components/Workbench";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+    title: "Workbench",
+    description: "Edit your CV profiles, switch templates, and export a PDF that matches the preview.",
+};
 
 /**
  * The board. Nothing renders until there is a session, so the client never

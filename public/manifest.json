@@ -1,21 +1,23 @@
 {
-  "name": "Nextora",
+  "id": "/",
+  "name": "Nextora — CV Workbench",
   "short_name": "Nextora",
   "description": "Author your CV once, render it through faithful replicas of published resume formats, export a PDF that matches the preview.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#F2ECDC",
-  "theme_color": "#F2ECDC",
+  "orientation": "any",
+  "background_color": "#23211C",
+  "theme_color": "#23211C",
   "icons": [
-    {
-      "src": "/favicon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    }
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
-  "categories": [
-    "productivity",
-    "business"
-  ]
+  "shortcuts": [
+    { "name": "Workbench", "short_name": "Workbench", "description": "Open your CV profiles and edit them", "url": "/" },
+    { "name": "Sign in", "short_name": "Sign in", "description": "Sign in to your Nextora account", "url": "/sign-in" }
+  ],
+  "categories": ["productivity", "business"]
 }

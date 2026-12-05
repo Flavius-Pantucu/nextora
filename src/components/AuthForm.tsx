@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Moon, Sun } from "lucide-react";
 import { signIn, signUp } from "@/lib/auth-client";
 
 type Mode = "sign-in" | "sign-up";
@@ -22,6 +23,20 @@ export function AuthForm() {
     const [password, setPassword] = useState("");
     const [error, setError] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
+    // The page's inline script has already set the class; mirror it.
+    const [dark, setDark] = useState(true);
+    useEffect(() => setDark(document.documentElement.classList.contains("dark")), []);
+
+    const toggleTheme = () => {
+        const next = !dark;
+        setDark(next);
+        document.documentElement.classList.toggle("dark", next);
+        try {
+            localStorage.setItem("nextora-gate-theme", next ? "dark" : "light");
+        } catch {
+            // Private mode: the choice lasts for this page only.
+        }
+    };
 
     const submit = async (event: React.FormEvent) => {
         event.preventDefault();
@@ -52,9 +67,20 @@ export function AuthForm() {
     return (
         <main className="board app-shell flex items-center justify-center px-4 py-10">
             <div className="leaf w-full max-w-[24rem] border border-rule-strong">
-                <header className="border-b border-rule px-5 py-4">
-                    <div className="head text-[19px] tracking-[0.16em]">NEXTORA</div>
-                    <div className="rubric mt-1">CURRICULUM VITAE · {mode === "sign-in" ? "SIGN IN" : "NEW ACCOUNT"}</div>
+                <header className="flex items-start justify-between gap-3 border-b border-rule px-5 py-4">
+                    <div>
+                        <div className="head text-[19px] tracking-[0.16em]">NEXTORA</div>
+                        <div className="rubric mt-1">CURRICULUM VITAE · {mode === "sign-in" ? "SIGN IN" : "NEW ACCOUNT"}</div>
+                    </div>
+                    <button
+                        type="button"
+                        className="btn btn-icon"
+                        onClick={toggleTheme}
+                        title={dark ? "Light board" : "Dark board"}
+                        aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
+                    >
+                        {dark ? <Sun size={14} strokeWidth={1.9} /> : <Moon size={14} strokeWidth={1.9} />}
+                    </button>
                 </header>
 
                 <form className="flex flex-col gap-3 px-5 py-4" onSubmit={submit}>

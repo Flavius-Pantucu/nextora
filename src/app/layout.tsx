@@ -2,11 +2,21 @@ import type { Metadata, Viewport } from "next";
 import "@/styles/globals.css";
 
 export const metadata: Metadata = {
-    title: "Nextora",
+    title: { default: "Nextora", template: "%s · Nextora" },
+    applicationName: "Nextora",
     description:
         "A CV workbench: author your history once, render it through faithful replicas of published resume formats, and export a PDF that matches the preview exactly.",
     manifest: "/manifest.json",
-    icons: { icon: "/favicon.svg" },
+    icons: {
+        icon: [
+            { url: "/favicon.svg", type: "image/svg+xml" },
+            { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+        ],
+        apple: { url: "/icons/apple-touch-icon.png", sizes: "180x180" },
+    },
+    // Home-screen shortcut on iOS: opens full-screen, labelled "Nextora".
+    appleWebApp: { capable: true, title: "Nextora", statusBarStyle: "black-translucent" },
+    formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {

@@ -209,6 +209,9 @@ export function AuthForm({ resetToken }: { resetToken?: string | null }) {
                     <a href="/" className="rubric underline-offset-2 hover:underline">
                         BACK TO THE BOARD WITHOUT SAVING
                     </a>
+                    <a href="/privacy" className="rubric underline-offset-2 hover:underline">
+                        PRIVACY POLICY
+                    </a>
                 </footer>
             </div>
         </main>

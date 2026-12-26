@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { Minus, Plus } from "lucide-react";
 import type { CVProfile, PageFormat, TemplateType } from "../types/cv.types";
 import { PAGE } from "../templates/paper";
@@ -125,6 +126,9 @@ export function PreviewBoard({ profile, template, format, onPageCount }: Preview
                 <span className="flex items-center gap-4">
                     <span className="rubric">{page.label}</span>
                     <CookiesButton />
+                    <Link href="/privacy" className="rubric underline-offset-2 hover:underline">
+                        Privacy
+                    </Link>
                 </span>
 
                 <div className="flex items-center gap-1">

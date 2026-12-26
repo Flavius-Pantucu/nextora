@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import Link from "next/link";
 import Script from "next/script";
 import { usePathname } from "next/navigation";
 
@@ -95,7 +96,10 @@ export function Analytics() {
                 >
                     <p>
                         Allow Google Analytics cookies, to show which pages people use? Your CV is never sent to Google. Nothing loads
-                        unless you accept, and you can change this later under Cookies, below the sheet.
+                        unless you accept, and you can change this later under Cookies, below the sheet.{" "}
+                        <Link href="/privacy" className="underline underline-offset-2">
+                            Privacy policy
+                        </Link>
                     </p>
                     <div className="mt-3 flex justify-end gap-2">
                         <button type="button" className="btn btn-sm" onClick={() => choose("denied")}>

@@ -41,6 +41,9 @@ export const auth = betterAuth({
         },
     },
 
+    // CVs, settings, sessions and the password go with the user row, by cascade.
+    user: { deleteUser: { enabled: true } },
+
     // Hashed, so a leaked table or backup does not hold usable reset links.
     verification: { storeIdentifier: "hashed" },
 
@@ -48,6 +51,8 @@ export const auth = betterAuth({
         customRules: {
             "/request-password-reset": { window: 60 * 15, max: 5 },
             "/reset-password": { window: 60 * 15, max: 5 },
+            // Checks a password, so it must not be open to guessing.
+            "/delete-user": { window: 60 * 15, max: 5 },
         },
     },
 

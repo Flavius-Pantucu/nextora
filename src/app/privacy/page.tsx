@@ -13,7 +13,7 @@ const SECTIONS: Array<{ title: string; body: React.ReactNode }> = [
     },
     {
         title: "With an account",
-        body: "We store your name, email address, hashed password, settings and the CVs you save, including any photo you add. For each sign-in we also store the IP address and browser, to keep your account secure. A cookie keeps you signed in. Deleting a CV removes it from our database; copies remain in our backups, stored with Cloudflare, for up to 30 days.",
+        body: "We store your name, email address, hashed password, settings and the CVs you save, including any photo you add. For each sign-in we also store the IP address and browser, to keep your account secure. A cookie keeps you signed in. You can delete a CV at any time, or your whole account under Account on the board. Both are removed from our database at once; copies remain in our backups, stored with Cloudflare, for up to 30 days.",
     },
     {
         title: "Services we use",

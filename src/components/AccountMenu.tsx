@@ -1,8 +1,8 @@
 "use client";
 
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useRef, useState } from "react";
 import { LogOut, Save, User } from "lucide-react";
-import { signOut } from "@/lib/auth-client";
+import { deleteUser, signOut } from "@/lib/auth-client";
 import { storage } from "@/lib/storage";
 
 export interface Account {
@@ -51,15 +51,92 @@ export function AccountMenu() {
 
     return (
         <span className="flex shrink-0 items-center gap-1.5">
-            <span className="hidden items-center gap-1.5 xl:flex" title={account.email}>
-                <User size={13} strokeWidth={1.9} className="text-ink-3" />
-                <span className="max-w-[9rem] truncate font-mono text-[11px] uppercase tracking-[0.1em] text-ink-2">
-                    {account.name || account.email}
-                </span>
-            </span>
+            <AccountDialog account={account} />
             <button type="button" className="btn btn-icon" onClick={() => void leave()} disabled={busy} title={`Sign out (${account.email})`}>
                 <LogOut size={14} strokeWidth={1.9} />
             </button>
         </span>
+    );
+}
+
+/** The account behind the name, and the one thing to do to it: delete it. */
+function AccountDialog({ account }: { account: Account }) {
+    const dialogRef = useRef<HTMLDialogElement>(null);
+    const [password, setPassword] = useState("");
+    const [error, setError] = useState<string | null>(null);
+    const [busy, setBusy] = useState(false);
+
+    const remove = async (event: React.FormEvent) => {
+        event.preventDefault();
+        setBusy(true);
+        setError(null);
+        const result = await deleteUser({ password }).catch(() => ({ error: { message: undefined } }));
+        if (result.error) {
+            setError(result.error.message ?? "Your account could not be deleted. Try again.");
+            setBusy(false);
+            return;
+        }
+        window.location.href = "/";
+    };
+
+    return (
+        <>
+            <button
+                type="button"
+                className="btn btn-icon xl:w-auto xl:gap-1.5 xl:border-transparent xl:px-2"
+                onClick={() => dialogRef.current?.showModal()}
+                title={`Account (${account.email})`}
+                aria-label="Account"
+            >
+                <User size={13} strokeWidth={1.9} />
+                <span className="hidden max-w-[9rem] truncate xl:inline">{account.name || account.email}</span>
+            </button>
+
+            <dialog
+                ref={dialogRef}
+                aria-labelledby="account-title"
+                className="leaf m-auto w-[min(24rem,calc(100vw-24px))] border border-rule-strong p-5 text-[13px] leading-snug text-ink backdrop:bg-black/50"
+                onClose={() => {
+                    setPassword("");
+                    setError(null);
+                }}
+            >
+                <h2 id="account-title" className="head text-[15px]">
+                    Account
+                </h2>
+                <p className="mt-1 break-words text-ink-2">{account.email}</p>
+
+                <form className="mt-4 flex flex-col gap-3 border-t border-rule pt-4" onSubmit={remove}>
+                    <p>
+                        Deleting your account removes it and every CV saved in it. This cannot be undone. To keep a copy, use Download JSON
+                        first.
+                    </p>
+                    <label className="block">
+                        <span className="rubric block">Password</span>
+                        <input
+                            className="field mt-1 w-full"
+                            type="password"
+                            required
+                            value={password}
+                            onChange={(event) => setPassword(event.target.value)}
+                            autoComplete="current-password"
+                        />
+                    </label>
+                    {error && (
+                        <p role="alert" className="errata">
+                            {error}
+                        </p>
+                    )}
+                    <div className="flex justify-end gap-2">
+                        <button type="button" className="btn btn-sm" onClick={() => dialogRef.current?.close()}>
+                            Cancel
+                        </button>
+                        <button type="submit" className="btn btn-sm" style={{ borderColor: "var(--errata)", color: "var(--errata)" }} disabled={busy}>
+                            {busy ? "Deleting…" : "Delete my account"}
+                        </button>
+                    </div>
+                </form>
+            </dialog>
+        </>
     );
 }

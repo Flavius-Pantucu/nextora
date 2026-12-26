@@ -118,7 +118,7 @@ the client, so an account can only ever address its own rows.
 | `DELETE` | `/api/profiles/:id` | remove one, and clear it from settings if it was active |
 | `POST` | `/api/profiles/import` | bulk add, keeping client ids where they are free |
 | `GET` `PATCH` | `/api/settings` | active CV, template, page format, theme |
-| — | `/api/auth/*` | Better Auth: `sign-up/email`, `sign-in/email`, `sign-out`, `get-session`, `request-password-reset`, `reset-password` |
+| — | `/api/auth/*` | Better Auth: `sign-up/email`, `sign-in/email`, `sign-out`, `get-session`, `request-password-reset`, `reset-password`, `delete-user` |
 | `GET` | `/api/health` | readiness probe: `200` only while Postgres answers |
 
 Bodies are validated with zod (`src/lib/api-schema.ts`). The CV document is checked

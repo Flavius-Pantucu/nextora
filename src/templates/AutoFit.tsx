@@ -1,13 +1,12 @@
-import { useRef, useLayoutEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
 
 /**
- * A wrapper that measures its single-line content and shrinks the font size
- * when it would overflow onto a second line. The content is rendered once at
- * the base size, measured, and if it overflows, the font-size is scaled down
- * proportionally (with a floor of `minScale × baseFontSize`).
+ * Keeps a contact row on one line by shrinking its font until it fits. Below
+ * `minScale` it would be too small to read, so it wraps instead: nothing on a CV
+ * may ever be cut off.
  *
- * This keeps single-line contact rows in templates from wrapping onto two
- * lines — they just get a little smaller instead.
+ * The size is written straight to the node, before paint. Held in state it would
+ * render twice per measurement, and an export could catch the unfitted one.
  */
 export function AutoFit({
     children,
@@ -20,45 +19,37 @@ export function AutoFit({
 }) {
     const outerRef = useRef<HTMLDivElement>(null);
     const innerRef = useRef<HTMLSpanElement>(null);
-    const [scale, setScale] = useState(1);
 
+    // After every render, because the row's text and the page width both change it.
     useLayoutEffect(() => {
-        const outer = outerRef.current;
-        const inner = innerRef.current;
-        if (!outer || !inner) return;
+        const fit = () => {
+            const outer = outerRef.current;
+            const inner = innerRef.current;
+            if (!outer || !inner) return;
 
-        // Reset to full size so we measure the natural width.
-        setScale(1);
-
-        // Use requestAnimationFrame to measure after DOM paints at scale=1.
-        const frame = requestAnimationFrame(() => {
-            const containerWidth = outer.clientWidth;
-            const contentWidth = inner.scrollWidth;
-
-            if (contentWidth > containerWidth && containerWidth > 0) {
-                const ratio = containerWidth / contentWidth;
-                setScale(Math.max(minScale, ratio));
-            } else {
-                setScale(1);
+            let scale = 1;
+            inner.style.whiteSpace = "nowrap";
+            inner.style.fontSize = "100%";
+            // Separators have fixed margins that do not shrink with the font, so
+            // one proportional step can land slightly wide.
+            for (let pass = 0; pass < 4 && inner.scrollWidth > outer.clientWidth; pass++) {
+                scale *= (outer.clientWidth / inner.scrollWidth) * 0.995;
+                if (scale < minScale) {
+                    scale = minScale;
+                    inner.style.whiteSpace = "normal";
+                }
+                inner.style.fontSize = `${scale * 100}%`;
             }
-        });
-
-        return () => cancelAnimationFrame(frame);
+        };
+        fit();
+        // A web font arriving late changes the width without a render.
+        document.fonts.addEventListener("loadingdone", fit);
+        return () => document.fonts.removeEventListener("loadingdone", fit);
     });
 
     return (
-        <div ref={outerRef} style={{ ...style, overflow: "hidden" }}>
-            <span
-                ref={innerRef}
-                style={{
-                    display: "inline-block",
-                    whiteSpace: "nowrap",
-                    fontSize: scale < 1 ? `${(scale * 100).toFixed(1)}%` : undefined,
-                    transformOrigin: style?.textAlign === "center" ? "center top" : "left top",
-                    width: scale < 1 ? `${(100 / scale).toFixed(1)}%` : undefined,
-                    textAlign: style?.textAlign,
-                }}
-            >
+        <div ref={outerRef} style={style}>
+            <span ref={innerRef} style={{ display: "inline-block", maxWidth: "none" }}>
                 {children}
             </span>
         </div>

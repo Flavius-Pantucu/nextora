@@ -15,11 +15,17 @@ export interface CVStorageAdapter {
     flush?(): Promise<void>;
 }
 
-export const STORAGE_KEY = "cv-builder-storage";
+/**
+ * Holds signed-out work only. An account's CVs are never written here, so a
+ * shared browser does not keep them after signing out, and everything found
+ * here on sign-in is known to be new. Builds up to 0.1 cached account CVs under
+ * "cv-builder-storage", which is why that key is not read any more.
+ */
+export const STORAGE_KEY = "nextora-draft";
 export { SCHEMA_VERSION };
 
 /* ===========================================================================
-   localStorage — the offline cache, and the only store before signing in.
+   localStorage — the draft, and the only store before signing in.
    =========================================================================== */
 
 /** v1 kept a flat `state` object with no version and fewer personal fields. */
@@ -117,11 +123,6 @@ export const localStorageAdapter: CVStorageAdapter = {
     },
 };
 
-/** Whatever localStorage is holding, for the one-time pull-up after signing in. */
-export function readLocalProfiles(): CVProfile[] {
-    return Object.values(readLocal()?.profiles ?? {});
-}
-
 /* ===========================================================================
    The API — Postgres, and the source of truth once signed in.
    =========================================================================== */
@@ -163,9 +164,6 @@ interface Mirror {
  * wins. Second, the store hands over the whole world on each save, so the
  * adapter diffs that against what the server is known to hold and sends only
  * what moved — one PATCH for the CV being typed into, not eight.
- *
- * Every write is mirrored into localStorage as it goes, so a reload with no
- * network still opens the board on the last thing that was on it.
  */
 function createApiAdapter(): CVStorageAdapter {
     let mirror: Mirror | null = null;
@@ -267,14 +265,6 @@ function createApiAdapter(): CVStorageAdapter {
 
         mirror = { profiles: settled, ...settings };
 
-        // The cache is written whatever the network did: it is what an offline
-        // reload opens, and it is the only copy of an edit that failed to send.
-        try {
-            writeLocal(state);
-        } catch {
-            // A full cache is not a reason to fail a save that reached Postgres.
-        }
-
         if (failures.length) throw new Error(failures[0]);
     }
 
@@ -311,13 +301,8 @@ function createApiAdapter(): CVStorageAdapter {
         name: "api",
 
         async load() {
-            const state = await request<PersistedState & { localImported: boolean }>("/api/profiles");
+            const state = await request<PersistedState>("/api/profiles");
             mirror = snapshot(state);
-            try {
-                writeLocal(state);
-            } catch {
-                /* the cache is optional */
-            }
             return state;
         },
 
@@ -339,7 +324,6 @@ function createApiAdapter(): CVStorageAdapter {
             const ids = Object.keys(mirror?.profiles ?? {});
             await Promise.all(ids.map((id) => request<void>(`/api/profiles/${encodeURIComponent(id)}`, { method: "DELETE" })));
             mirror = null;
-            window.localStorage.removeItem(STORAGE_KEY);
         },
     };
 }
@@ -372,12 +356,43 @@ export const storage: CVStorageAdapter = {
     flush: () => active.flush?.() ?? Promise.resolve(),
 };
 
-/** Sends the CVs this browser was holding up to the signed-in account. */
-export async function importLocalProfiles(profiles: CVProfile[], markImported: boolean): Promise<number> {
-    if (!profiles.length) return 0;
-    const result = await request<{ imported: number }>("/api/profiles/import", {
-        method: "POST",
-        body: JSON.stringify({ profiles: profiles.map(({ id, name, data, createdAt, updatedAt }) => ({ id, name, data, createdAt, updatedAt })), keepIds: true, markImported }),
+/** The sample every board opens on. Never worth saving until it is edited. */
+export const SEED_ID = "seed-sample-cv";
+
+async function pushDraft(): Promise<void> {
+    const draft = readLocal();
+    if (!draft) return;
+
+    const profiles = Object.values(draft.profiles).filter(
+        (profile) => profile.id !== SEED_ID || profile.updatedAt !== profile.createdAt,
+    );
+
+    let activeProfileId: string | undefined;
+    if (profiles.length) {
+        const { profiles: saved } = await request<{ profiles: CVProfile[] }>("/api/profiles/import", {
+            method: "POST",
+            body: JSON.stringify({ profiles, keepIds: true }),
+        });
+        // Rows come back in the order they were sent; an id the account already
+        // used has been reminted.
+        activeProfileId = saved[profiles.findIndex((profile) => profile.id === draft.activeProfileId)]?.id;
+    }
+    // Only once the server has the CVs: until then this is the only copy.
+    window.localStorage.removeItem(STORAGE_KEY);
+
+    const { activeTemplate, pageFormat, darkMode } = draft;
+    await request<void>("/api/settings", {
+        method: "PATCH",
+        body: JSON.stringify({ activeProfileId, activeTemplate, pageFormat, darkMode }),
+    }).catch(() => {
+        // The CVs are saved; reopening on another template is not worth an error.
     });
-    return result.imported;
 }
+
+let adopting: Promise<void> | null = null;
+
+/**
+ * Moves what was made before signing in into the account. Concurrent calls share
+ * one run, because React's strict mode hydrates twice and must not import twice.
+ */
+export const adoptDraft = (): Promise<void> => (adopting ??= pushDraft().finally(() => (adopting = null)));

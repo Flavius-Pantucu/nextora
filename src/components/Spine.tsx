@@ -1,5 +1,6 @@
 import { useCVStore, type SaveStatus } from "../stores/useCVStore";
 import { Check, Loader2 } from "lucide-react";
+import { useAccount } from "./AccountMenu";
 
 interface SpineProps {
     profileName: string;
@@ -16,6 +17,7 @@ interface SpineProps {
  */
 export function Spine({ profileName, updatedAt }: SpineProps) {
     const saveStatus = useCVStore((state) => state.saveStatus);
+    const signedIn = useAccount() !== null;
     const stamp = new Date(updatedAt);
     const revision = Number.isNaN(stamp.getTime())
         ? ""
@@ -31,7 +33,8 @@ export function Spine({ profileName, updatedAt }: SpineProps) {
                 {profileName}
                 {revision && <span className="text-ink-3"> · REV {revision}</span>}
             </div>
-            <SaveIndicator status={saveStatus} />
+            {/* Signed out nothing is saved to an account, so the spine must not say so. */}
+            {signedIn && <SaveIndicator status={saveStatus} />}
             <Hole />
         </div>
     );

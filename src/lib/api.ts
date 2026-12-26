@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/nextjs";
 import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 import type { ZodType } from "zod";
@@ -60,6 +61,8 @@ export function route<A extends unknown[]>(handler: (request: Request, ...args: 
             if (error instanceof Unauthorized) return fail(401, "Sign in to reach your CVs.");
             if (error instanceof BadRequest) return fail(400, error.message, error.details);
             console.error("[api]", error);
+            // Caught here, so Next's onRequestError never sees it.
+            Sentry.captureException(error);
             return fail(500, "Something went wrong on the server.");
         }
     };

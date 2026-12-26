@@ -4,8 +4,8 @@ A single-user CV workbench. Your professional history is stored once as structur
 data, then rendered through five faithful replicas of published résumé formats and
 exported to a PDF that matches the preview exactly.
 
-A Next.js app with a Postgres database behind it. Your CVs live in your account;
-the browser keeps a copy so a reload still opens the board with no network.
+A Next.js app with a Postgres database behind it. The board works without an account;
+signing in is only needed to save your CVs.
 
 ---
 
@@ -83,18 +83,19 @@ template, at which page size, in which theme.
 Everything goes through one interface, `CVStorageAdapter` in `src/lib/storage.ts`.
 There are two implementations and the store cannot tell them apart:
 
-- **`localStorage`** — before signing in, and as the offline cache afterwards.
+- **`localStorage`** — before signing in: a draft that stays in this browser.
 - **the API** — the source of truth once signed in.
 
 The store hands over the whole world on every keystroke, so the API adapter coalesces
 writes on a 700 ms timer and sends only what moved: one `PATCH` for the CV being
-typed into, not eight. Every write is mirrored into `localStorage` as it goes, and a
-write that fails to reach Postgres stays out of the adapter's mirror so the next save
-retries it rather than losing it.
+typed into, not eight. A write that fails to reach
+Postgres stays out of the adapter's mirror so the next save retries it rather than
+losing it.
 
-The first time you sign in on a browser that already held CVs, the board offers to
-pull them up into your account. It only ever adds: an incoming id that is already
-taken is reminted rather than written over.
+Signing in moves the draft into the account and clears it from the browser. It only
+ever adds: an incoming id that is already taken is reminted rather than written over,
+and the untouched sample CV is left behind. If the move fails the draft stays where it
+is and the next load tries again.
 
 - **Export JSON** writes every profile to a file.
 - **Import JSON** adds those profiles alongside the existing ones — it never
@@ -105,7 +106,7 @@ taken is reminted rather than written over.
 
 ## API
 
-Every endpoint requires a session and is scoped to it. No route takes a user id from
+Every CV endpoint requires a session and is scoped to it. No route takes a user id from
 the client, so an account can only ever address its own rows.
 
 | Method | Path | |
@@ -117,7 +118,8 @@ the client, so an account can only ever address its own rows.
 | `DELETE` | `/api/profiles/:id` | remove one, and clear it from settings if it was active |
 | `POST` | `/api/profiles/import` | bulk add, keeping client ids where they are free |
 | `GET` `PATCH` | `/api/settings` | active CV, template, page format, theme |
-| — | `/api/auth/*` | Better Auth: `sign-up/email`, `sign-in/email`, `sign-out`, `get-session` |
+| — | `/api/auth/*` | Better Auth: `sign-up/email`, `sign-in/email`, `sign-out`, `get-session`, `request-password-reset`, `reset-password` |
+| `GET` | `/api/health` | readiness probe: `200` only while Postgres answers |
 
 Bodies are validated with zod (`src/lib/api-schema.ts`). The CV document is checked
 structurally rather than field by field — the eight sections are the client's own
@@ -142,7 +144,7 @@ npm run db:migrate                  # apply the migrations in drizzle/
 npm run dev                         # http://localhost:3000
 ```
 
-The first run lands on `/sign-in`; create an account and the board opens.
+The board opens straight away; **Save** asks you to sign in or create an account.
 
 ```bash
 npm run build       # production build
@@ -156,6 +158,14 @@ npm run db:down     # stop Postgres (the volume survives)
 
 Postgres is published on **5433**, not 5432, so a locally installed Postgres is left
 alone. `DATABASE_URL` in `.env.local` has to agree with it.
+
+Without `RESEND_API_KEY`, password-reset links are printed to the terminal.
+
+### Deployment
+
+`accept` deploys to staging and `main` to https://nextora.flaviuspantucu.com. CI builds
+the image and points the infra repo at it; Argo CD runs `scripts/migrate.mjs`, then
+rolls the app out. Errors go to GlitchTip through the Sentry SDK.
 
 To run against a hosted database (Neon, Supabase, RDS) instead, put its URL in
 `DATABASE_URL` and skip `db:up` — `db:migrate` reads the same `.env.local` the app
@@ -179,8 +189,8 @@ holds.
 | `Ctrl/Cmd + P` | Print |
 | `Ctrl/Cmd + Z` | Undo |
 
-There is no save button. Every edit is written through — to the browser at once,
-and to Postgres a moment later.
+Signed in, there is no save button: every edit reaches Postgres a moment later. Signed
+out, edits stay in this browser and **Save** (`Ctrl/Cmd + S`) takes you to sign in.
 
 **Bullets** are authored one per line in the Responsibilities, Achievements and
 Description fields. Blank lines are ignored.

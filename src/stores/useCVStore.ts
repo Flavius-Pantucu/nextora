@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import type { AppState, CVData, CVProfile, PageFormat, PersistedState, TemplateType } from "../types/cv.types";
 import { getEmptyCVData, getSampleCVData } from "../utils/sample-data";
-import { SCHEMA_VERSION, storage } from "@/lib/storage";
+import { SCHEMA_VERSION, SEED_ID, adoptDraft, getStorageMode, storage } from "@/lib/storage";
 
 interface Snapshot {
     profiles: Record<string, CVProfile>;
@@ -43,17 +43,14 @@ const UNDO_LIMIT = 60;
 
 const generateId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 
-const makeProfile = (name: string, data: CVData, id?: string): CVProfile => ({
-    id: id ?? generateId(),
-    name,
-    data,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-});
+const makeProfile = (name: string, data: CVData, id?: string): CVProfile => {
+    // One reading of the clock: equal timestamps are how an unedited CV is known.
+    const now = new Date().toISOString();
+    return { id: id ?? generateId(), name, data, createdAt: now, updatedAt: now };
+};
 
-/** A stable id so the seed is the same CV on every cold start, not a new one
+/** SEED_ID is stable so the seed is the same CV on every cold start, not a new one
  *  each time — which was causing profile duplication after the first persist. */
-const SEED_ID = "seed-sample-cv";
 const seedProfile = makeProfile("Sample CV", getSampleCVData(), SEED_ID);
 
 /** One place decides what gets written; the adapter decides where. */
@@ -109,12 +106,29 @@ export const useCVStore = create<CVStore>()((set, get) => {
         saveStatus: "idle" as SaveStatus,
 
         hydrate: async () => {
+            if (getStorageMode() === "api") {
+                try {
+                    await adoptDraft();
+                } catch (error) {
+                    console.error("Could not import the signed-out draft", error);
+                    set({
+                        lastError:
+                            "The CVs you made before signing in could not be saved to your account. They are still in this browser; reload to try again.",
+                    });
+                }
+            }
             const saved = await storage.load();
-            if (!saved || !Object.keys(saved.profiles).length) {
+            if (!saved) {
                 set({ hydrated: true });
                 return;
             }
             const ids = Object.keys(saved.profiles);
+            if (!ids.length) {
+                // Nothing stored yet: keep the sample, but in the chosen template and theme.
+                const { activeTemplate, pageFormat, darkMode } = saved;
+                set({ activeTemplate, pageFormat, darkMode, hydrated: true });
+                return;
+            }
             set({
                 profiles: saved.profiles,
                 activeProfileId: saved.activeProfileId && saved.profiles[saved.activeProfileId] ? saved.activeProfileId : ids[0],

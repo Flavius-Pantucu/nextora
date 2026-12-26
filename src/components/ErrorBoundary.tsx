@@ -1,4 +1,5 @@
 import { Component } from "react";
+import * as Sentry from "@sentry/nextjs";
 import type { ErrorInfo, ReactNode } from "react";
 
 interface Props {
@@ -18,6 +19,8 @@ export class ErrorBoundary extends Component<Props, State> {
 
     componentDidCatch(error: Error, info: ErrorInfo) {
         console.error("CV generator crashed", error, info);
+        // An error boundary hides the error from the SDK's global handlers.
+        Sentry.captureException(error);
     }
 
     render() {

@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState } from "react";
-import { LogOut, User } from "lucide-react";
+import { LogOut, Save, User } from "lucide-react";
 import { signOut } from "@/lib/auth-client";
 import { storage } from "@/lib/storage";
 
@@ -12,21 +12,29 @@ export interface Account {
 
 const AccountContext = createContext<Account | null>(null);
 
-export function AccountProvider({ account, children }: { account: Account; children: React.ReactNode }) {
+export function AccountProvider({ account, children }: { account: Account | null; children: React.ReactNode }) {
     return <AccountContext.Provider value={account}>{children}</AccountContext.Provider>;
 }
 
 export const useAccount = () => useContext(AccountContext);
 
 /**
- * Who is signed in, and the way out. It sits at the end of the rail's action
+ * Who is signed in and the way out, or the way to save when nobody is. It sits at the end of the rail's action
  * cluster because signing out is the one action that is not about the CV.
  */
 export function AccountMenu() {
     const account = useAccount();
     const [busy, setBusy] = useState(false);
 
-    if (!account) return null;
+    if (!account) {
+        // A full load, like the sign-in form's own: both pages are built from the session.
+        return (
+            <a href="/sign-in" className="btn shrink-0" aria-label="Save" title="Sign in to save your CVs to an account (Ctrl+S)">
+                <Save size={13} strokeWidth={1.9} />
+                <span className="hidden sm:inline">Save</span>
+            </a>
+        );
+    }
 
     const leave = async () => {
         setBusy(true);
@@ -38,7 +46,7 @@ export function AccountMenu() {
             /* a failed write must not trap the user in the session */
         }
         await signOut();
-        window.location.href = "/sign-in";
+        window.location.href = "/";
     };
 
     return (

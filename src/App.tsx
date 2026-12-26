@@ -6,6 +6,7 @@ import { SECTIONS } from "./lib/sections";
 import { TEMPLATES } from "./templates/registry";
 import { ExportError, downloadJSON, exportPDF, exportPNG, printSheet, suggestFilename } from "./lib/export";
 import { FileText, Pencil } from "lucide-react";
+import { useAccount } from "./components/AccountMenu";
 import { HeaderRail } from "./components/HeaderRail";
 import { Spine } from "./components/Spine";
 import { TabHead, TabRail } from "./components/TabRail";
@@ -17,6 +18,8 @@ export default function App() {
     const { darkMode, hydrated, hydrate, activeTemplate, pageFormat, lastError, dismissError, undo, importJSON, exportJSON } =
         useCVStore();
     const profile = useCVStore((state) => (state.activeProfileId ? state.profiles[state.activeProfileId] : null));
+
+    const signedIn = useAccount() !== null;
 
     const [section, setSection] = useState<SectionId>("personal");
     const [pageCount, setPageCount] = useState(1);
@@ -115,8 +118,10 @@ export default function App() {
                 return;
             }
             if (meta && event.key.toLowerCase() === "s") {
-                // Every edit is already written through; nothing to save.
+                // Signed in, every edit is already written through. Signed out,
+                // saving means having an account to save to.
                 event.preventDefault();
+                if (!signedIn) window.location.href = "/sign-in";
                 return;
             }
             if (!typing && !meta && !event.altKey) {
@@ -129,7 +134,7 @@ export default function App() {
         };
         window.addEventListener("keydown", onKeyDown);
         return () => window.removeEventListener("keydown", onKeyDown);
-    }, [undo, handleExportPDF, handlePrint, openSection]);
+    }, [undo, handleExportPDF, handlePrint, openSection, signedIn]);
 
     if (!hydrated) {
         return (

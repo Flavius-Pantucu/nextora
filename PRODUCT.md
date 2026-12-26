@@ -37,8 +37,8 @@ trust by name, not a mood.
 
 ## Operating Context
 
-- Next.js app over Postgres. CVs belong to an account, so they follow their owner
-  between browsers; the browser keeps a copy, so a reload works with no network.
+- Next.js app over Postgres. The board works signed out, with a draft in the
+  browser; saving needs an account, so CVs follow their owner between browsers.
 - Output target is A4 (and Letter) PDF, submitted to job applications and applicant
   tracking systems.
 - The user maintains multiple named profiles (variants of their CV for different roles)

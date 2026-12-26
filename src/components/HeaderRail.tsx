@@ -16,7 +16,7 @@ import {
     Upload,
 } from "lucide-react";
 import { useCVStore } from "../stores/useCVStore";
-import { AccountMenu } from "./AccountMenu";
+import { AccountMenu, useAccount } from "./AccountMenu";
 import { TEMPLATES, TEMPLATE_ORDER } from "../templates/registry";
 import type { CVProfile, PageFormat, TemplateType } from "../types/cv.types";
 
@@ -56,6 +56,7 @@ export function HeaderRail({
     const { profiles, activeTemplate, pageFormat, darkMode, setActiveTemplate, setPageFormat, toggleDarkMode, undo, past, saveStatus } =
         useCVStore();
     const importRef = useRef<HTMLInputElement>(null);
+    const signedIn = useAccount() !== null;
 
     return (
         /* One rail, reflowed rather than rebuilt: the wordmark, the readouts and
@@ -151,7 +152,7 @@ export function HeaderRail({
                 <span className="hidden lg:contents">
                     <Readout label="Pages" value={String(pageCount)} />
                     {saveStatus !== "idle" && (
-                        <Readout label="Status" value={saveStatus === "saving" ? "Saving…" : "✓ Saved"} />
+                        <Readout label="Status" value={saveStatus === "saving" ? "Saving…" : signedIn ? "✓ Saved" : "This browser only"} />
                     )}
                 </span>
             </div>

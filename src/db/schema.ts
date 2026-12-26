@@ -42,9 +42,6 @@ export const account = pgTable(
     "account",
     {
         id: text("id").primaryKey(),
-        // Added by Better Auth 1.7. Required, and "credential" for a password
-        // account; check `getAuthTables()` before hand-editing any of these.
-        issuer: text("issuer").notNull(),
         accountId: text("account_id").notNull(),
         providerId: text("provider_id").notNull(),
         userId: text("user_id")

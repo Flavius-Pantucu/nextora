@@ -2,6 +2,7 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { db } from "@/db";
+import { sendEmail } from "@/lib/email";
 import { account, session, user, verification } from "@/db/schema";
 
 /**
@@ -24,10 +25,30 @@ export const auth = betterAuth({
 
     emailAndPassword: {
         enabled: true,
-        // No mail server is wired up, so an unverifiable address must not be
-        // able to lock the owner out of their own CVs.
+        // An unverified address must not lock the owner out of their own CVs.
         requireEmailVerification: false,
         minPasswordLength: 10,
+        resetPasswordTokenExpiresIn: 60 * 60, // 1 hour
+        // The usual reason to reset is that the old password leaked.
+        revokeSessionsOnPasswordReset: true,
+        sendResetPassword: async ({ user, url }) => {
+            // Not awaited: the response time must not reveal whether the address exists.
+            void sendEmail({
+                to: user.email,
+                subject: "Reset your Nextora password",
+                text: `Open this link within the hour to choose a new password for your Nextora account:\n\n${url}\n\nIf you did not ask for this, ignore this email. Your password stays as it is.\n`,
+            });
+        },
+    },
+
+    // Hashed, so a leaked table or backup does not hold usable reset links.
+    verification: { storeIdentifier: "hashed" },
+
+    rateLimit: {
+        customRules: {
+            "/request-password-reset": { window: 60 * 15, max: 5 },
+            "/reset-password": { window: 60 * 15, max: 5 },
+        },
     },
 
     session: {
@@ -42,6 +63,12 @@ export const auth = betterAuth({
     advanced: {
         // Same-origin app and API: nothing needs to read the cookie from JS.
         useSecureCookies: process.env.NODE_ENV === "production",
+        // Rate limits are per client IP. Behind the Cloudflare Tunnel that is
+        // cf-connecting-ip, named by TRUSTED_IP_HEADER. Set it only where a proxy
+        // overwrites the header, or clients can forge it.
+        ipAddress: {
+            ipAddressHeaders: [process.env.TRUSTED_IP_HEADER, "x-forwarded-for"].filter((name) => name !== undefined),
+        },
     },
 
     // Must be last: lets server actions and route handlers set cookies.

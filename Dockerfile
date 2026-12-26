@@ -28,9 +28,11 @@ ARG DEPLOYMENT_ID
 # Inlined into the browser bundle, so each environment builds its own image.
 ARG NEXT_PUBLIC_APP_ENV
 ARG NEXT_PUBLIC_SENTRY_DSN
+ARG NEXT_PUBLIC_GA_ID
 ENV DEPLOYMENT_ID=$DEPLOYMENT_ID \
     NEXT_PUBLIC_APP_ENV=$NEXT_PUBLIC_APP_ENV \
-    NEXT_PUBLIC_SENTRY_DSN=$NEXT_PUBLIC_SENTRY_DSN
+    NEXT_PUBLIC_SENTRY_DSN=$NEXT_PUBLIC_SENTRY_DSN \
+    NEXT_PUBLIC_GA_ID=$NEXT_PUBLIC_GA_ID
 # src/db refuses to load without a DATABASE_URL and Better Auth without a secret.
 # The build never connects, and neither value reaches the runtime image.
 RUN DATABASE_URL=postgresql://build:build@127.0.0.1:1/build \

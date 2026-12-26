@@ -3,6 +3,7 @@ import { Minus, Plus } from "lucide-react";
 import type { CVProfile, PageFormat, TemplateType } from "../types/cv.types";
 import { PAGE } from "../templates/paper";
 import { TEMPLATES } from "../templates/registry";
+import { CookiesButton } from "./Analytics";
 import { Sheet } from "./Sheet";
 
 interface PreviewBoardProps {
@@ -45,6 +46,20 @@ export function PreviewBoard({ profile, template, format, onPageCount }: Preview
     useEffect(() => {
         onPageCount(pageCount);
     }, [pageCount, onPageCount]);
+
+    // Analytics listens on the document and reports the address of every outbound
+    // link clicked. Links on the sheet are personal data, so their clicks stop here.
+    // A native listener, because React's own also sits on the document.
+    useEffect(() => {
+        const frame = frameRef.current;
+        const contain = (event: Event) => event.stopPropagation();
+        frame?.addEventListener("click", contain);
+        frame?.addEventListener("auxclick", contain);
+        return () => {
+            frame?.removeEventListener("click", contain);
+            frame?.removeEventListener("auxclick", contain);
+        };
+    }, []);
 
     const stepZoom = (direction: 1 | -1) => {
         const index = ZOOM_STEPS.indexOf(zoom);
@@ -107,7 +122,10 @@ export function PreviewBoard({ profile, template, format, onPageCount }: Preview
             </div>
 
             <div className="flex shrink-0 items-center justify-between border-t border-rule px-4 py-2">
-                <span className="rubric">{page.label}</span>
+                <span className="flex items-center gap-4">
+                    <span className="rubric">{page.label}</span>
+                    <CookiesButton />
+                </span>
 
                 <div className="flex items-center gap-1">
                     <button type="button" className="btn btn-icon" onClick={() => stepZoom(-1)} disabled={zoom === ZOOM_STEPS[0]} title="Zoom out">

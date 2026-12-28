@@ -1,6 +1,7 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
+import { captcha } from "better-auth/plugins";
 import { db } from "@/db";
 import { sendEmail } from "@/lib/email";
 import { account, session, user, verification } from "@/db/schema";
@@ -77,7 +78,20 @@ export const auth = betterAuth({
     },
 
     // Must be last: lets server actions and route handlers set cookies.
-    plugins: [nextCookies()],
+    plugins: [
+        // Bot check on the two endpoints a stranger can use to make us store or
+        // send something. Off until the key is set (local dev).
+        ...(process.env.TURNSTILE_SECRET_KEY
+            ? [
+                  captcha({
+                      provider: "cloudflare-turnstile",
+                      secretKey: process.env.TURNSTILE_SECRET_KEY,
+                      endpoints: ["/sign-up/email", "/request-password-reset"],
+                  }),
+              ]
+            : []),
+        nextCookies(),
+    ],
 });
 
 export type Session = typeof auth.$Infer.Session;

@@ -17,7 +17,7 @@ const SECTIONS: Array<{ title: string; body: React.ReactNode }> = [
     },
     {
         title: "Services we use",
-        body: "Resend delivers password-reset emails. Traffic to this site passes through Cloudflare. Errors in the app are reported to our own server, with the page address and browser details. We do not sell your data.",
+        body: "Resend delivers password-reset emails. Traffic to this site passes through Cloudflare, which also checks the sign-up and password-reset forms for bots (Turnstile). Errors in the app are reported to our own server, with the page address and browser details. We do not sell your data.",
     },
     {
         title: "Analytics",

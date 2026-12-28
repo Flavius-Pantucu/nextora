@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 import { requestPasswordReset, resetPassword, signIn, signUp } from "@/lib/auth-client";
+import { useTurnstile } from "@/components/Turnstile";
 
 type Mode = "sign-in" | "sign-up" | "forgot" | "reset";
 
@@ -46,6 +47,10 @@ export function AuthForm({ resetToken }: { resetToken?: string | null }) {
     const [dark, setDark] = useState(true);
     useEffect(() => setDark(document.documentElement.classList.contains("dark")), []);
 
+    // Only the two forms a stranger can use to create or send something.
+    const turnstile = useTurnstile();
+    const botCheck = mode === "sign-up" || mode === "forgot";
+
     const newPassword = mode === "sign-up" || mode === "reset";
 
     const toggleTheme = () => {
@@ -62,6 +67,7 @@ export function AuthForm({ resetToken }: { resetToken?: string | null }) {
     const turnTo = (next: Mode) => {
         setMode(next);
         setPassword("");
+        turnstile.reset();
         setError(null);
         setNotice(null);
     };
@@ -81,10 +87,18 @@ export function AuthForm({ resetToken }: { resetToken?: string | null }) {
             mode === "sign-in"
                 ? await signIn.email({ email, password })
                 : mode === "forgot"
-                  ? await requestPasswordReset({ email, redirectTo: "/reset-password" })
+                  ? await requestPasswordReset({ email, redirectTo: "/reset-password", fetchOptions: { headers: turnstile.headers } })
                   : mode === "reset"
                     ? await resetPassword({ newPassword: password, token: resetToken ?? "" })
-                    : await signUp.email({ email, password, name: name.trim() || email.split("@")[0] });
+                    : await signUp.email({
+                            email,
+                            password,
+                            name: name.trim() || email.split("@")[0],
+                            fetchOptions: { headers: turnstile.headers },
+                        });
+
+        // A token works once, whatever the answer was.
+        if (botCheck) turnstile.reset();
 
         if (result.error) {
             setError(result.error.message ?? "That did not work. Check the address and password.");
@@ -176,6 +190,8 @@ export function AuthForm({ resetToken }: { resetToken?: string | null }) {
                         </label>
                     )}
 
+                    {botCheck && turnstile.widget}
+
                     {notice && (
                         <p role="status" className="text-[13px] leading-snug text-ink-2">
                             {notice}
@@ -188,7 +204,7 @@ export function AuthForm({ resetToken }: { resetToken?: string | null }) {
                         </p>
                     )}
 
-                    <button type="submit" className="btn btn-commit mt-1 w-full justify-center" disabled={busy}>
+                    <button type="submit" className="btn btn-commit mt-1 w-full justify-center" disabled={busy || (botCheck && !turnstile.ready)}>
                         {busy ? "Working…" : COPY[mode].submit}
                     </button>
                 </form>

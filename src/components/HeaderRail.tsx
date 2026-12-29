@@ -64,7 +64,7 @@ export function HeaderRail({
            their order and their wrapping change. Every control is in the document
            exactly once, so nothing is duplicated into the accessibility tree and
            there is only ever one EXPORT button to address. */
-        <header className="relative z-30 flex shrink-0 flex-wrap items-center gap-x-4 border-b border-rule px-4 py-2 lg:flex-nowrap lg:gap-5 lg:px-5 lg:py-3">
+        <header className="relative z-30 flex shrink-0 flex-wrap items-center gap-x-4 border-b border-rule px-4 py-2 lg:flex-nowrap lg:gap-2 lg:px-5 lg:py-3 xl:gap-5">
             {/* The wordmark is a plate the full depth of the rail: it breaks out
                 of the header's padding on both axes, and its right rule runs the
                 whole height rather than a short divider. */}
@@ -236,8 +236,8 @@ export function HeaderRail({
                     title="Export a PDF (Ctrl+E)"
                 >
                     <Download size={13} strokeWidth={2.2} />
-                    <span className="hidden lg:inline">{exporting === "pdf" ? "Rendering…" : "Export PDF"}</span>
-                    <span className="lg:hidden">{exporting === "pdf" ? "…" : "PDF"}</span>
+                    <span className="hidden xl:inline">{exporting === "pdf" ? "Rendering…" : "Export PDF"}</span>
+                    <span className="xl:hidden">{exporting === "pdf" ? "…" : "PDF"}</span>
                 </button>
             </div>
 

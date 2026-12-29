@@ -144,7 +144,7 @@ npm run db:migrate                  # apply the migrations in drizzle/
 npm run dev                         # http://localhost:3000
 ```
 
-The board opens straight away; **Save** asks you to sign in or create an account.
+The board opens straight away; **Sign in** lets you sign in or create an account.
 
 ```bash
 npm run build       # production build
@@ -190,7 +190,7 @@ holds.
 | `Ctrl/Cmd + Z` | Undo |
 
 Signed in, there is no save button: every edit reaches Postgres a moment later. Signed
-out, edits stay in this browser and **Save** (`Ctrl/Cmd + S`) takes you to sign in.
+out, edits stay in this browser and **Sign in** (or `Ctrl/Cmd + S`) takes you to sign in.
 
 **Bullets** are authored one per line in the Responsibilities, Achievements and
 Description fields. Blank lines are ignored.

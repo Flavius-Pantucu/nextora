@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useRef, useState } from "react";
-import { LogOut, Save, User } from "lucide-react";
+import { LogOut, User } from "lucide-react";
 import { deleteUser, signOut } from "@/lib/auth-client";
 import { storage } from "@/lib/storage";
 
@@ -19,7 +19,7 @@ export function AccountProvider({ account, children }: { account: Account | null
 export const useAccount = () => useContext(AccountContext);
 
 /**
- * Who is signed in and the way out, or the way to save when nobody is. It sits at the end of the rail's action
+ * Who is signed in and the way out, or the way in when nobody is. It sits at the end of the rail's action
  * cluster because signing out is the one action that is not about the CV.
  */
 export function AccountMenu() {
@@ -29,9 +29,9 @@ export function AccountMenu() {
     if (!account) {
         // A full load, like the sign-in form's own: both pages are built from the session.
         return (
-            <a href="/sign-in" className="btn shrink-0" aria-label="Save" title="Sign in to save your CVs to an account (Ctrl+S)">
-                <Save size={13} strokeWidth={1.9} />
-                <span className="hidden sm:inline">Save</span>
+            <a href="/sign-in" className="btn shrink-0" aria-label="Sign in" title="Sign in to save your CVs to an account (Ctrl+S)">
+                <User size={13} strokeWidth={1.9} />
+                <span className="hidden sm:inline">Sign in</span>
             </a>
         );
     }
@@ -83,7 +83,7 @@ function AccountDialog({ account }: { account: Account }) {
         <>
             <button
                 type="button"
-                className="btn btn-icon xl:w-auto xl:gap-1.5 xl:border-transparent xl:px-2"
+                className="btn btn-icon border-rule-strong text-ink xl:w-auto xl:gap-1.5 xl:px-2"
                 onClick={() => dialogRef.current?.showModal()}
                 title={`Account (${account.email})`}
                 aria-label="Account"
